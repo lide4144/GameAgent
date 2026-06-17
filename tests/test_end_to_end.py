@@ -16,7 +16,9 @@ A classic two-player paddle game.
 """)
     monkeypatch.setattr("game_agent.cli.create_llm_client", lambda: llm)
 
-    main(["--prompt", "make a pong game", "--output", str(output)])
+    result = main(["--prompt", "make a pong game", "--output", str(output)])
+
+    assert result == str(output)
 
     gdd = output / "docs/GDD.md"
     prompt_file = output / "docs/prompt.txt"
