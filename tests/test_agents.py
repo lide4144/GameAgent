@@ -1,8 +1,9 @@
 import pytest
 
 from game_agent.agents.base import Agent
+from game_agent.agents.designer import DesignerAgent
 from game_agent.artifacts import ArtifactRepository
-from game_agent.domain import Phase, Role, TaskResult
+from game_agent.domain import GamePrompt, Phase, Role, TaskResult
 from game_agent.llm import FakeLLMClient, LLMClient
 
 
@@ -25,3 +26,28 @@ def test_stub_agent_execution(tmp_path):
     result = agent.execute(Phase.DESIGN, repo, FakeLLMClient())
     assert result.success is True
     assert repo.read_text("stub.txt") == "done"
+
+
+def test_designer_agent_writes_gdd(tmp_path):
+    repo = ArtifactRepository(tmp_path)
+    llm = FakeLLMClient(
+        responses={
+            (Role.DESIGNER, "make a pong game"): "# Pong\n- Ball bounces between paddles"
+        },
+        default="# Game\n- default"
+    )
+    agent = DesignerAgent(prompt=GamePrompt("make a pong game"))
+    result = agent.execute(Phase.DESIGN, repo, llm)
+
+    assert result.success is True
+    assert repo.exists("docs/GDD.md") is True
+    assert "Pong" in repo.read_text("docs/GDD.md")
+
+
+def test_designer_agent_stores_prompt_metadata(tmp_path):
+    repo = ArtifactRepository(tmp_path)
+    llm = FakeLLMClient(default="# Game\n- x")
+    agent = DesignerAgent(prompt=GamePrompt("make a pong game"))
+    agent.execute(Phase.DESIGN, repo, llm)
+
+    assert "make a pong game" in repo.read_text("docs/prompt.txt")
