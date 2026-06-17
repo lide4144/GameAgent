@@ -27,3 +27,15 @@ def test_orchestrator_tracks_completed_phase(tmp_path):
     orchestrator.run(agent=agent, phase=Phase.DESIGN)
 
     assert orchestrator.completed_phases == [Phase.DESIGN]
+
+
+def test_orchestrator_does_not_track_failed_phase(tmp_path):
+    repo = ArtifactRepository(tmp_path / "output")
+    llm = FakeLLMClient(default="# Game\n- x")
+    agent = DesignerAgent(prompt=GamePrompt("make a game"))
+    orchestrator = Orchestrator(repo=repo, llm=llm)
+
+    result = orchestrator.run(agent=agent, phase=Phase.RED)
+
+    assert result.success is False
+    assert orchestrator.completed_phases == []
