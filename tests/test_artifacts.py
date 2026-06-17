@@ -17,7 +17,7 @@ def test_write_and_read_text(repo):
 
 def test_write_creates_parent_directories(repo):
     repo.write_text("docs/nested/file.md", "nested")
-    assert (repo.root / "docs/nested/file.md").exists()
+    assert repo.exists("docs/nested/file.md") is True
 
 
 def test_exists(repo):
@@ -28,3 +28,18 @@ def test_exists(repo):
 
 def test_path(repo):
     assert repo.path("docs/GDD.md") == repo.root / "docs/GDD.md"
+
+
+def test_read_missing_file_raises(repo):
+    with pytest.raises(FileNotFoundError):
+        repo.read_text("missing.md")
+
+
+def test_path_with_dotdot_raises(repo):
+    with pytest.raises(ValueError):
+        repo.write_text("../escape.txt", "x")
+
+
+def test_absolute_path_raises(repo):
+    with pytest.raises(ValueError):
+        repo.write_text("/tmp/evil.txt", "x")
