@@ -3,13 +3,13 @@
 ## 1. 概述
 
 ### 1.1 目标
-构建一个多 Agent 系统，接收自然语言描述，输出一个可直接在 Unity 中打开并运行的简单 2D 网页游戏项目。系统本身采用 TDD（测试驱动开发）方式构建，同时系统内部的代码生成流程也嵌入 TDD 循环（Red → Green → Refactor）。
+构建一个多 Agent 系统，接收自然语言描述，输出一个可直接在 Godot 4 中打开并运行的简单 2D 游戏项目。系统在设计上通过 `GameEngine` 抽象保持引擎无关，当前实现以 Godot 4 + GDScript + GUT 为目标适配器。系统本身采用 TDD（测试驱动开发）方式构建，同时系统内部的代码生成流程也嵌入 TDD 循环（Red → Green → Refactor）。
 
 ### 1.2 最小可用形态（MVP）
 - 输入：一句自然语言，例如 "做一个 Pong 游戏，玩家用 W/S 控制"
-- 输出：完整的 Unity 项目文件夹（含 C# 脚本、场景、测试、占位资源、文档）
-- 支持游戏类型：简单 2D 游戏（Pong、贪吃蛇、平台跳跃等）
-- 输出目标：可在 Unity Editor 中打开并运行，未来可扩展为 WebGL 构建
+- 输出：完整的 Godot 4 项目文件夹（含 GDScript、场景、GUT 测试、占位资源、文档）
+- 支持游戏类型：简单 2D 游戏（Pong 等）
+- 输出目标：可在 Godot Editor 中打开并运行
 
 ### 1.3 非目标
 - 3D 游戏、复杂 AI、网络联机
@@ -38,32 +38,36 @@
 | Reviewer Agent | Refactor 阶段重构代码，保持测试通过 | Artifact Repository、LLM Client |
 | Artist Agent | 产出占位资源描述 / prompt | Artifact Repository、LLM Client |
 | Artifact Repository | 文件系统形式的唯一真实数据源 | 文件系统 |
-| Test Runner | 执行单元/集成/可玩性测试 | Unity Test Framework、Unity Editor |
+| GameEngine | 引擎无关抽象端口：项目初始化、运行测试、校验 | 引擎二进制 |
+| GodotEngine | `GameEngine` 的 Godot 4 适配器 | Godot 4 二进制、GUT |
+| Test Runner | 执行单元/集成/可玩性测试 | GUT、Godot Editor |
 | LLM Client | 按角色路由到不同模型，封装 prompt/重试/解析 | 各 LLM Provider |
 
 ### 2.3 产物仓库结构
 
 ```
-output/unity_project/
-├─ Assets/
-│  ├─ Scripts/
-│  │  ├─ GameManager.cs
-│  │  ├─ PaddleController.cs
-│  │  └─ BallController.cs
-│  ├─ Scenes/
-│  │  └─ MainScene.unity
-│  ├─ Tests/
-│  │  ├─ EditMode/
-│  │  │  └─ PaddleTests.cs
-│  │  └─ PlayMode/
-│  │     └─ PongPlayableTest.cs
-│  └─ Resources/
-│     └─ PlaceholderAssets/
+output/
 ├─ docs/
 │  ├─ GDD.md
-│  ├─ test_plan.md
-│  └─ asset_prompts.md
-└─ ProjectSettings/
+│  └─ test_plan.md
+└─ godot_project/
+   ├─ project.godot
+   ├─ scripts/
+   │  ├─ paddle.gd
+   │  ├─ ball.gd
+   │  └─ game_manager.gd
+   ├─ scenes/
+   │  └─ main.tscn
+   ├─ tests/
+   │  ├─ unit/
+   │  │  ├─ test_paddle.gd
+   │  │  └─ test_ball.gd
+   │  ├─ integration/
+   │  │  └─ test_scene.gd
+   │  └─ playmode/
+   │     └─ test_playable.gd
+   └─ addons/
+      └─ gut/
 ```
 
 ### 2.4 Agent 统一接口
@@ -111,8 +115,8 @@ class Agent(ABC):
 | 阶段 | 输入 | 输出 |
 |------|------|------|
 | Design | "做一个 Pong 游戏，玩家用 W/S 控制" | docs/GDD.md（玩法、输入、胜负条件、对象） |
-| Red | GDD | PaddleTests.cs、PongPlayableTest.cs（初始失败） |
-| Green | 失败测试 + GDD | PaddleController.cs、BallController.cs、GameManager.cs |
+| Red | GDD | godot_project/tests/unit/test_paddle.gd（初始失败） |
+| Green | 失败测试 + GDD | godot_project/scripts/paddle.gd、ball.gd、game_manager.gd |
 | Refactor | 实现代码 + 测试 | 重构后的代码，测试仍绿 |
 | Asset | GDD | asset_prompts.md（色块/形状描述） |
 | Acceptance | 完整项目 | 测试报告 + 可运行项目 |
@@ -136,9 +140,10 @@ class Agent(ABC):
 
 ### 4.2 测试执行
 
-- 使用 Unity Test Framework
-- EditMode 测试在批处理/编辑器模式运行
-- PlayMode 测试启动 Unity 运行时，可通过预定义输入序列模拟玩家
+- 使用 GUT（Godot Unit Test）框架
+- 单元测试继承 `GutTest`，使用 `assert_eq`、`assert_true` 等断言
+- 通过 Godot 4 headless 模式在命令行运行全部测试
+- PlayMode 测试启动 Godot 运行时，可通过预定义输入序列模拟玩家
 
 ## 5. 错误处理与回退策略
 
@@ -175,19 +180,20 @@ LLM Client 统一封装 prompt 模板、重试、输出解析，使 Orchestrator
 
 ## 7. 实现语言与运行时
 
-- 多 Agent 系统本身：建议 Python（生态成熟，便于测试）
-- 生成游戏：Unity + C#（WebGL 目标）
-- 测试框架：Unity Test Framework（NUnit）
+- 多 Agent 系统本身：Python 3.10+
+- 生成游戏：Godot 4 + GDScript（通过 `GameEngine` 抽象，未来可接入其他引擎）
+- 测试框架：GUT (Godot Unit Test)
 - 产物管理：文件系统
 
 ## 8. 风险与缓解
 
 | 风险 | 缓解 |
 |------|------|
-| LLM 生成 C# 代码编译失败率高 | 在 prompt 中嵌入 Unity API 示例；失败后回退重试 |
+| LLM 生成 GDScript 代码编译失败率高 | 在 prompt 中嵌入 Godot 4 API 示例；失败后回退重试 |
+| GUT 插件安装失败或版本不兼容 | 使用固定 release 源码 zip；本地缓存避免重复下载 |
 | 可玩性测试不稳定 | 使用确定性输入序列；设置宽松断言 |
 | 阶段间上下文丢失 | 所有产物写入文件；Orchestrator 维护完整日志 |
-| Unity Editor 自动化复杂 | 优先使用 EditMode 测试；PlayMode 测试作为补充 |
+| Godot Editor 自动化复杂 | 优先使用 GUT 单元测试；PlayMode 测试作为补充 |
 
 ## 9. 后续步骤
 
