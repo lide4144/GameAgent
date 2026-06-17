@@ -113,19 +113,32 @@ class GodotEngine(GameEngine):
                 errors.append(f"missing required file: {rel}")
         return errors
 
+    def _import_project(self, project_root: Path) -> None:
+        binary = self._binary()
+        subprocess.run(
+            [str(binary), "--path", str(project_root), "--headless", "--import"],
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+
     def run_tests(self, project_root: Path) -> tuple[bool, str]:
         binary = self._binary()
+        self._import_project(project_root)
         cmd = [
             str(binary),
             "--path",
             str(project_root),
             "--headless",
-            "--script",
-            "res://addons/gut/gui/RunFromEditor.gd",
+            "-s",
+            "res://addons/gut/gut_cmdln.gd",
+            "-gdir=res://tests",
+            "-ginclude_subdirs",
+            "-gexit",
         ]
         result = subprocess.run(
             cmd, capture_output=True, text=True, timeout=120
         )
         output = result.stdout + result.stderr
-        success = result.returncode == 0 and "fail" not in output.lower()
+        success = result.returncode == 0 and "all tests passed" in output.lower()
         return success, output
