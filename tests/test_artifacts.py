@@ -35,11 +35,27 @@ def test_read_missing_file_raises(repo):
         repo.read_text("missing.md")
 
 
-def test_path_with_dotdot_raises(repo):
+def test_write_text_with_dotdot_raises(repo):
     with pytest.raises(ValueError):
         repo.write_text("../escape.txt", "x")
 
 
-def test_absolute_path_raises(repo):
+def test_read_text_with_dotdot_raises(repo):
     with pytest.raises(ValueError):
-        repo.write_text("/tmp/evil.txt", "x")
+        repo.read_text("../escape.txt")
+
+
+def test_exists_with_dotdot_raises(repo):
+    with pytest.raises(ValueError):
+        repo.exists("../escape.txt")
+
+
+def test_path_with_dotdot_raises(repo):
+    with pytest.raises(ValueError):
+        repo.path("../escape.txt")
+
+
+def test_absolute_path_raises(repo):
+    absolute_path = Path.cwd() / "evil.txt"
+    with pytest.raises(ValueError):
+        repo.write_text(str(absolute_path), "x")
