@@ -36,6 +36,14 @@ class DesignerAgent(Agent):
             repo.write_text("docs/prompt.txt", self.prompt.text)
             repo.write_text("docs/GDD.md", gdd_text)
         except Exception as e:  # noqa: BLE001
+            self._cleanup_partial_artifacts(repo)
             return TaskResult(success=False, output="", error=str(e))
 
         return TaskResult(success=True, output="GDD written")
+
+    @staticmethod
+    def _cleanup_partial_artifacts(repo: ArtifactRepository) -> None:
+        """Remove partially written artifacts after a failure."""
+        for path in ("docs/prompt.txt", "docs/GDD.md"):
+            if repo.exists(path):
+                repo.path(path).unlink()

@@ -82,3 +82,28 @@ def test_designer_agent_returns_failure_when_llm_raises(tmp_path):
     assert "llm failure" in result.error
     assert not repo.exists("docs/prompt.txt")
     assert not repo.exists("docs/GDD.md")
+
+
+class FailingAfterFirstWriteRepository(ArtifactRepository):
+    def __init__(self, root):
+        super().__init__(root)
+        self._writes = 0
+
+    def write_text(self, relative_path: str, content: str) -> None:
+        self._writes += 1
+        if self._writes > 1:
+            raise OSError("disk full")
+        super().write_text(relative_path, content)
+
+
+def test_designer_agent_cleans_up_partial_artifacts_on_write_failure(tmp_path):
+    repo = FailingAfterFirstWriteRepository(tmp_path)
+    llm = FakeLLMClient(default="# Pong\n- x")
+    agent = DesignerAgent(prompt=GamePrompt("make a pong game"))
+    result = agent.execute(Phase.DESIGN, repo, llm)
+
+    assert result.success is False
+    assert result.error is not None
+    assert "disk full" in result.error
+    assert not repo.exists("docs/prompt.txt")
+    assert not repo.exists("docs/GDD.md")
