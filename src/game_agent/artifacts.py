@@ -7,6 +7,11 @@ class ArtifactRepository:
     All public methods accept only relative paths and reject any path that
     resolves outside the repository root, including absolute paths and paths
     containing ``..`` segments that escape the root.
+
+    Note:
+        ``pathlib.Path.resolve()`` follows symlinks. Callers must trust the
+        root directory and any symlinks within it; symlink-based escapes are
+        not mitigated in this phase.
     """
 
     def __init__(self, root: Path):

@@ -27,7 +27,12 @@ def test_exists(repo):
 
 
 def test_path(repo):
-    assert repo.path("docs/GDD.md") == repo.root / "docs/GDD.md"
+    assert repo.path("docs/GDD.md") == (repo.root / "docs/GDD.md").resolve()
+
+
+def test_relative_path_with_dotdot_stays_inside_root(repo):
+    repo.write_text("docs/../GDD.md", "# Pong\n")
+    assert repo.read_text("GDD.md") == "# Pong\n"
 
 
 def test_read_missing_file_raises(repo):
@@ -59,3 +64,8 @@ def test_absolute_path_raises(repo):
     absolute_path = Path.cwd() / "evil.txt"
     with pytest.raises(ValueError):
         repo.write_text(str(absolute_path), "x")
+
+
+def test_external_absolute_path_raises(repo):
+    with pytest.raises(ValueError):
+        repo.write_text("/tmp/evil.txt", "x")
