@@ -5,6 +5,8 @@ by invoking an LLM in the designer role. It persists both the original prompt
 and the generated GDD into the shared artifact repository.
 """
 
+from contextlib import suppress
+
 from game_agent.agents.base import Agent
 from game_agent.artifacts import ArtifactRepository
 from game_agent.domain import GamePrompt, Phase, Role, TaskResult
@@ -43,7 +45,11 @@ class DesignerAgent(Agent):
 
     @staticmethod
     def _cleanup_partial_artifacts(repo: ArtifactRepository) -> None:
-        """Remove partially written artifacts after a failure."""
+        """Remove partially written artifacts after a failure.
+
+        Cleanup errors are suppressed so the original failure is not masked.
+        """
         for path in ("docs/prompt.txt", "docs/GDD.md"):
             if repo.exists(path):
-                repo.path(path).unlink()
+                with suppress(OSError):
+                    repo.path(path).unlink()

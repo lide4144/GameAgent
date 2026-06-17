@@ -16,14 +16,11 @@ def create_llm_client() -> LLMClient:
     return FakeLLMClient(default="# Game\n- Generated design")
 
 
-def main(argv: Optional[list[str]] = None) -> str:
+def main(argv: Optional[list[str]] = None) -> None:
     """Run GameAgent from the command line.
 
     Args:
         argv: Command-line arguments. Defaults to ``sys.argv`` when ``None``.
-
-    Returns:
-        The output directory path used for generated artifacts.
     """
     parser = argparse.ArgumentParser(description="GameAgent: automated game development")
     parser.add_argument("--prompt", required=True, help="Natural language game description")
@@ -42,8 +39,6 @@ def main(argv: Optional[list[str]] = None) -> str:
     if not result.success:
         print(result.error or "GameAgent failed", file=sys.stderr)
         raise SystemExit(1)
-
-    return args.output
 
 
 if __name__ == "__main__":
