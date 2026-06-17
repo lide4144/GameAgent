@@ -32,8 +32,8 @@ class DesignerAgent(Agent):
             )
 
         try:
-            repo.write_text("docs/prompt.txt", self.prompt.text)
             gdd_text = llm.complete(self.role, self.prompt.text)
+            repo.write_text("docs/prompt.txt", self.prompt.text)
             repo.write_text("docs/GDD.md", gdd_text)
         except Exception as e:  # noqa: BLE001
             return TaskResult(success=False, output="", error=str(e))

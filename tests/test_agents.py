@@ -80,3 +80,5 @@ def test_designer_agent_returns_failure_when_llm_raises(tmp_path):
     assert result.success is False
     assert result.error is not None
     assert "llm failure" in result.error
+    assert not repo.exists("docs/prompt.txt")
+    assert not repo.exists("docs/GDD.md")
