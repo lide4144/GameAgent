@@ -46,3 +46,8 @@ def test_cli_rejects_empty_prompt(tmp_path, monkeypatch):
         main(["--prompt", "", "--output", str(output)])
 
     assert exc_info.value.code == 2
+
+
+def test_cli_requires_prompt():
+    with pytest.raises(SystemExit):
+        main([])

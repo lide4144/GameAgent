@@ -50,7 +50,7 @@ class TesterAgent(Agent):
             response = llm.complete(self.role, prompt)
             files = self._parse_file_sections(response)
             for relative_path, content in files.items():
-                repo.write_text(relative_path, content)
+                repo.write_text(f"godot_project/{relative_path}", content)
         except Exception as e:  # noqa: BLE001
             self._cleanup_partial_artifacts(repo, files.keys())
             return TaskResult(success=False, output="", error=str(e))

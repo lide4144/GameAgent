@@ -37,8 +37,8 @@ func test_paddle_moves_up():
     result = agent.execute(Phase.RED, repo, llm)
 
     assert result.success is True
-    assert repo.exists("tests/unit/test_paddle.gd")
-    assert "extends GutTest" in repo.read_text("tests/unit/test_paddle.gd")
+    assert repo.exists("godot_project/tests/unit/test_paddle.gd")
+    assert "extends GutTest" in repo.read_text("godot_project/tests/unit/test_paddle.gd")
 
 
 def test_tester_agent_rejects_non_red_phase(tmp_path):

@@ -49,7 +49,7 @@ class ProgrammerAgent(Agent):
             response = llm.complete(self.role, prompt)
             files = self._parse_file_sections(response)
             for relative_path, content in files.items():
-                repo.write_text(relative_path, content)
+                repo.write_text(f"godot_project/{relative_path}", content)
         except Exception as e:  # noqa: BLE001
             self._cleanup_partial_artifacts(repo, files.keys())
             return TaskResult(success=False, output="", error=str(e))
@@ -59,8 +59,8 @@ class ProgrammerAgent(Agent):
     @staticmethod
     def _collect_tests(repo: ArtifactRepository) -> str:
         parts = []
-        for rel in ("tests/unit/test_paddle.gd", "tests/unit/test_ball.gd",
-                    "tests/integration/test_scene.gd", "tests/playmode/test_playable.gd"):
+        for rel in ("godot_project/tests/unit/test_paddle.gd", "godot_project/tests/unit/test_ball.gd",
+                    "godot_project/tests/integration/test_scene.gd", "godot_project/tests/playmode/test_playable.gd"):
             if repo.exists(rel):
                 parts.append(f"--- {rel} ---\n" + repo.read_text(rel))
         return "\n".join(parts)
