@@ -3,13 +3,13 @@ import pytest
 from game_agent.agents.base import Agent
 from game_agent.artifacts import ArtifactRepository
 from game_agent.domain import Phase, Role, TaskResult
-from game_agent.llm import FakeLLMClient
+from game_agent.llm import FakeLLMClient, LLMClient
 
 
 class StubAgent(Agent):
     role = Role.DESIGNER
 
-    def execute(self, phase: Phase, repo: ArtifactRepository, llm: FakeLLMClient) -> TaskResult:
+    def execute(self, phase: Phase, repo: ArtifactRepository, llm: LLMClient) -> TaskResult:
         repo.write_text("stub.txt", "done")
         return TaskResult(success=True, output="stub")
 
