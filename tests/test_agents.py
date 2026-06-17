@@ -42,6 +42,7 @@ def test_designer_agent_writes_gdd(tmp_path):
     assert result.success is True
     assert repo.exists("docs/GDD.md") is True
     assert "Pong" in repo.read_text("docs/GDD.md")
+    assert (Role.DESIGNER, "make a pong game") in llm.calls
 
 
 def test_designer_agent_stores_prompt_metadata(tmp_path):
@@ -51,3 +52,31 @@ def test_designer_agent_stores_prompt_metadata(tmp_path):
     agent.execute(Phase.DESIGN, repo, llm)
 
     assert "make a pong game" in repo.read_text("docs/prompt.txt")
+
+
+def test_designer_agent_rejects_unsupported_phase(tmp_path):
+    repo = ArtifactRepository(tmp_path)
+    llm = FakeLLMClient(default="# Game\n- x")
+    agent = DesignerAgent(prompt=GamePrompt("make a pong game"))
+    result = agent.execute(Phase.RED, repo, llm)
+
+    assert result.success is False
+    assert result.error is not None
+    assert "RED" in result.error
+    assert not repo.exists("docs/prompt.txt")
+    assert not repo.exists("docs/GDD.md")
+
+
+class RaisingLLMClient(LLMClient):
+    def complete(self, role: Role, prompt: str) -> str:
+        raise RuntimeError("llm failure")
+
+
+def test_designer_agent_returns_failure_when_llm_raises(tmp_path):
+    repo = ArtifactRepository(tmp_path)
+    agent = DesignerAgent(prompt=GamePrompt("make a pong game"))
+    result = agent.execute(Phase.DESIGN, repo, RaisingLLMClient())
+
+    assert result.success is False
+    assert result.error is not None
+    assert "llm failure" in result.error
