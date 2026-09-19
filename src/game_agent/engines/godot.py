@@ -21,9 +21,9 @@ class GodotEngine(GameEngine):
     GitHub release on first bootstrap.
     """
 
-    GUT_VERSION = "9.3.0"
+    GUT_VERSION = "9.6.1"  # 9.3.0 GutRunner._setup_gui crashes on Godot 4.7 editor APIs
     GUT_URL = (
-        "https://github.com/bitwes/Gut/archive/refs/tags/v9.3.0.zip"
+        "https://github.com/bitwes/Gut/archive/refs/tags/v9.6.1.zip"
     )
 
     @property

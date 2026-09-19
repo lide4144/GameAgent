@@ -1,0 +1,24 @@
+{
+ "name": "gameagent_headless_gut",
+ "stamp": "2026-09-19",
+ "godot": "4.7.1.stable.official.a13da4feb",
+ "gut": "9.6.1 (upgraded from 9.3.0 for Godot 4.7 compat)",
+ "pipeline_generation_seconds": 0.02,
+ "gut_run_seconds": 4.1,
+ "all_tests_passed": true,
+ "validate_errors": [],
+ "gut_tail": [
+  "Passing Tests         2",
+  "Asserts               2",
+  "Orphans               2",
+  "Time              0.472s",
+  "\u001b[32m---- All tests passed! ----",
+  "\u001b[0mGUT 9.7.1:  https://github.com/bitwes/Gut/releases/tag/v9.7.1 is now available!",
+  "WARNING: 2 RIDs of type \"CanvasItem\" were leaked.",
+  "   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)",
+  "WARNING: 7 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+  "   at: cleanup (core/object/object.cpp:2536)",
+  "ERROR: 2 resources still in use at exit (run with --verbose for details).",
+  "   at: clear (core/io/resource.cpp:822)"
+ ]
+}
